@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roll X Dulhera</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Poppins',sans-serif;background:linear-gradient(135deg,#6a1b9a,#9c27b0);color:white;padding-bottom:420px;}
+header{text-align:center;padding:20px;}
+.section{padding:20px;}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;}
+.item{background:rgba(255,255,255,0.15);padding:10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;}
+button{border:none;padding:5px 10px;border-radius:20px;cursor:pointer;}
+.add{background:#25D366;color:white;}
+.cart{position:fixed;bottom:0;left:0;right:0;background:#111;padding:15px;max-height:420px;overflow:auto;}
+input,select{width:100%;padding:8px;margin-top:5px;border-radius:8px;border:none;}
+.checkout,.upi,.clear{display:block;text-align:center;padding:10px;border-radius:20px;color:white;text-decoration:none;margin-top:8px;}
+.checkout{background:#2962ff;}
+.upi{background:#ff9800;}
+.clear{background:#e91e63;}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🍔 Roll X Dulhera</h1>
+<p>📞 7015286761</p>
+</header>
+
+<div class="section">
+<h2>Full Menu</h2>
+<div class="menu" id="menu"></div>
+</div>
+
+<div class="cart">
+<h3>🛒 Your Cart</h3>
+<div id="cartItems"></div>
+<h4>Total: ₹<span id="total">0</span></h4>
+
+<h3>Customer Details</h3>
+<input type="text" id="custName" placeholder="Your Name">
+<input type="text" id="custPhone" placeholder="Phone Number">
+<input type="text" id="custAddress" placeholder="Delivery Address">
+<select id="orderType">
+<option value="Delivery">Delivery</option>
+<option value="Pickup">Pickup</option>
+</select>
+
+<a href="#" class="checkout" onclick="checkout()">Order on WhatsApp</a>
+<a href="#" class="upi" onclick="payUPI()">Pay via UPI</a>
+<a href="#" class="clear" onclick="clearCart()">Clear Cart</a>
+</div>
+
+<script>
+
+let menuData=[
+
+// Premium Momos
+["Veg Steam Half",35],["Veg Steam Full",60],
+["Veg Fried Half",40],["Veg Fried Full",70],
+["Paneer Steam Half",45],["Paneer Steam Full",80],
+
+// Kurkure Momos
+["Veg Kurkure Half",50],["Veg Kurkure Full",90],
+["Paneer Kurkure Half",60],["Paneer Kurkure Full",110],
+
+// Tandoori Momos
+["Veg Tandoori Full",100],["Paneer Tandoori Full",120],
+
+// Platters
+["Veg Steam Platter",120],["Paneer Steam Platter",150],
+["Veg Kurkure Platter",160],["Paneer Kurkure Platter",190],
+
+// Rolls
+["Chowmin Roll",60],["Mix Veg Roll",70],
+["Crunchy Potato Roll",80],["Paneer Masala Roll",90],
+["Roll X Special",100],
+
+// Fries
+["Salted Fries M",40],["Salted Fries L",60],
+["Peri Peri Fries M",50],["Peri Peri Fries L",80],
+
+// Burgers
+["Aalu Tikki Burger",60],
+["Paneer Burger",70],
+["Special Burger",80],
+
+// Coffee
+["Cold Coffee",70],
+["Choco Chip Coffee",70],
+["Hazelnut Coffee",70],
+["Butterscotch Coffee",70],
+
+// Mojito
+["Green Apple Mojito",70],
+["Mint Mojito",70],
+["Masala Lemonade",70],
+["Peachy Cool",80],
+["Passion Fruit Mojito",80],
+
+// Thick Shakes
+["Vanilla Shake",70],
+["Strawberry Shake",70],
+["Chocolate Shake",80],
+["Oreo Shake",80],
+["Kitkat Shake",80]
+
+];
+
+let cart={};
+
+function loadMenu(){
+menuData.forEach((item,index)=>{
+document.getElementById("menu").innerHTML+=
+`<div class="item">
+${item[0]} ₹${item[1]}
+<button class="add" onclick="addToCart(${index})">Add</button>
+</div>`;
+});
+}
+loadMenu();
+
+function addToCart(index){
+let name=menuData[index][0];
+let price=menuData[index][1];
+if(cart[name]){cart[name].qty++;}
+else{cart[name]={price:price,qty:1};}
+displayCart();
+}
+
+function displayCart(){
+let html="";
+let total=0;
+for(let item in cart){
+let t=cart[item].price*cart[item].qty;
+total+=t;
+html+=${item} x${cart[item].qty} = ₹${t}<br>;
+}
+document.getElementById("cartItems").innerHTML=html;
+document.getElementById("total").innerText=total;
+}
+
+function checkout(){
+let name=document.getElementById("custName").value;
+let phone=document.getElementById("custPhone").value;
+let address=document.getElementById("custAddress").value;
+let type=document.getElementById("orderType").value;
+
+let total=0;
+let message="New Order from Roll X Dulhera:%0A";
+
+for(let item in cart){
+let t=cart[item].price*cart[item].qty;
+total+=t;
+message+=item+" x"+cart[item].qty+" = ₹"+t+"%0A";
+}
+
+message+="Total: ₹"+total+"%0A";
+message+="Name: "+name+"%0APhone: "+phone+"%0AAddress: "+address+"%0AType: "+type;
+
+window.open("https://wa.me/917015286761?text="+message,"_blank");
+}
+
+function payUPI(){
+let total=document.getElementById("total").innerText;
+if(total==0){alert("Cart Empty");return;}
+window.location.href=upi://pay?pa=8684861955@pthdfc&pn=Roll%20X%20Dulhera&am=${total}&cu=INR;
+}
+
+function clearCart(){
+cart={};
+displayCart();
+}
+
+</script>
+
+</body>
+</html>
